@@ -77,6 +77,7 @@ document.addEventListener('DOMContentLoaded', () => {
         previousRecommendation = recommendedNumbers.join(',');
         generateBtn.textContent = '새로운 번호 추천';
         displayRecommendedNumbers(recommendedNumbers);
+        displayPastData(lottoData);
     });
 
     function createRecommendedNumbers(positionCounts, previousNumbers) {
