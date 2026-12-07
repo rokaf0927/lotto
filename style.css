@@ -29,16 +29,6 @@ p {
     margin-bottom: 25px;
 }
 
-/* 파일 입력 버튼 스타일 */
-#excel-file-input {
-    display: block;
-    margin: 20px auto;
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    cursor: pointer;
-}
-
 #generate-btn {
     background-color: #007BFF;
     color: white;
