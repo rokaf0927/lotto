@@ -239,13 +239,6 @@ document.addEventListener('DOMContentLoaded', () => {
             ball.textContent = num;
             resultContainer.appendChild(ball);
         });
-
-        const sum = numbers.reduce((a, b) => a + b, 0);
-        const oddCount = numbers.filter((n) => n % 2 === 1).length;
-        const info = document.createElement('div');
-        info.style.cssText = 'width:100%;margin-top:10px;font-size:14px;color:#666;';
-        info.textContent = `합계 ${sum} · 홀 ${oddCount} / 짝 ${6 - oddCount}`;
-        resultContainer.appendChild(info);
     }
 
     loadLottoHistory();
