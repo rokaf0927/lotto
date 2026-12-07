@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const LOTTO_API_URL = 'https://www.dhlottery.co.kr/lt645/selectPstLt645Info.do?srchLtEpsd=all';
 
     let lottoData = [];
+    let previousRecommendation = '';
 
     async function loadLottoHistory() {
         try {
@@ -72,35 +73,53 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
-        const recommendedNumbers = [];
-        const usedNumbers = new Set();
+        const recommendedNumbers = createRecommendedNumbers(positionCounts, previousRecommendation);
+        previousRecommendation = recommendedNumbers.join(',');
+        generateBtn.textContent = '새로운 번호 추천';
+        displayRecommendedNumbers(recommendedNumbers);
+    });
 
-        for (let i = 0; i < 6; i++) {
-            const sortedByCount = [...positionCounts[i].entries()].sort((a, b) => b[1] - a[1]);
+    function createRecommendedNumbers(positionCounts, previousNumbers) {
+        for (let attempt = 0; attempt < 100; attempt++) {
+            const usedNumbers = new Set();
+            const numbers = [];
 
-            let foundNumber = false;
-            for (const [num] of sortedByCount) {
-                if (!usedNumbers.has(num)) {
-                    recommendedNumbers.push(num);
-                    usedNumbers.add(num);
-                    foundNumber = true;
-                    break;
+            for (let position = 0; position < 6; position++) {
+                let candidates = [...positionCounts[position].entries()]
+                    .filter(([num, count]) => !usedNumbers.has(num) && count > 0);
+
+                if (candidates.length === 0) {
+                    candidates = Array.from({ length: 45 }, (_, index) => [index + 1, 1])
+                        .filter(([num]) => !usedNumbers.has(num));
                 }
-            }
 
-            if (!foundNumber) {
-                for (let num = 1; num <= 45; num++) {
-                    if (!usedNumbers.has(num)) {
-                        recommendedNumbers.push(num);
-                        usedNumbers.add(num);
+                const totalWeight = candidates.reduce((total, [, count]) => total + count, 0);
+                let selection = Math.random() * totalWeight;
+                let selectedNumber = candidates[candidates.length - 1][0];
+
+                for (const [num, count] of candidates) {
+                    selection -= count;
+                    if (selection < 0) {
+                        selectedNumber = num;
                         break;
                     }
                 }
+
+                numbers.push(selectedNumber);
+                usedNumbers.add(selectedNumber);
+            }
+
+            numbers.sort((a, b) => a - b);
+            if (numbers.join(',') !== previousNumbers) {
+                return numbers;
             }
         }
 
-        displayRecommendedNumbers(recommendedNumbers.sort((a, b) => a - b));
-    });
+        const fallback = previousNumbers === '1,2,3,4,5,6'
+            ? [2, 3, 4, 5, 6, 7]
+            : [1, 2, 3, 4, 5, 6];
+        return fallback;
+    }
 
     function displayPastData(data) {
         const dataCopy = [...data];
